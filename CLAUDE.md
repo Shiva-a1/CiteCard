@@ -67,13 +67,41 @@ Don't use the Journal Impact Factor. It belongs to Clarivate and needs a paid li
 
 Create these tables in stage 1 so accounts slot in later without rework. Until stage 4, use one test user.
 
+## Decisions
+
+- Which papers: the most cited from each year since 2015, plus older classics, plus all retracted AI papers, clearly labelled.
+- Scope: OpenAlex subfields 1702 (Artificial Intelligence) and 1707 (Computer Vision). English papers with abstracts only.
+- Search by meaning: a small, free embedding model that runs on my Mac and on a basic server without a GPU.
+- LLM for the live site: a paid API with a strict spending limit. Choose it in stage 3.
+- Hosting: one small AWS server with a billing alert.
+- Venue data can be wrong or name only where a copy is hosted, so cards say where each fact came from.
+- Conference names rarely match ICORE exactly. Keep a small hand-made list of matches and show "no data found" for the rest.
+
 ## Roadmap
 
 1. Data and search: download AI papers, starting with 5,000 and growing to 50,000. Search them by keyword and by meaning.
+   1. Script that prints 10 papers for a topic (done)
+   2. Download 200 papers to `data/`
+   3. PostgreSQL with pgvector in Docker, and all the tables
+   4. Load 5,000 papers
+   5. Keyword search
+   6. Search by meaning
+   7. Label 50 questions and measure search quality
+   8. Grow to 50,000 papers
 2. Evidence cards: join journal, conference and retraction data to each paper.
+   1. Retractions
+   2. Journal scores
+   3. Conference ranks
+   4. Citations of retracted papers
+   5. FastAPI endpoints
+   6. React page that shows the cards
 3. Agents: LangGraph agents that plan the search, read abstracts and write a cited answer to the research question.
+   1. Local LLM on my Mac
+   2. Cited summary
+   3. Check that each sentence is supported by its paper
+   4. Search planner, calling our paper search through MCP
 4. Accounts and history: Google sign-in, history sidebar, saved papers, delete.
-5. Deploy: Docker, AWS, automatic tests on every push.
+5. Deploy: Docker, AWS, automatic tests on every push, web address with HTTPS.
 6. Proof: results, demo video, README, first student testers.
 
 No fixed dates. Finish and test one stage before starting the next. To go faster, simplify stage 3. Never cut stage 6.
@@ -103,4 +131,4 @@ Never make up or estimate these numbers. Report only what we measured.
 
 ## Current step
 
-Stage 1, step 1: a short script that takes a research topic and prints 10 papers from OpenAlex with title, date and journal or conference. No database yet.
+Stage 1, step 2: a script that downloads 200 AI papers from OpenAlex into `data/`, using filters and cursor paging, 100 per page. Check the data looks right before growing. No database yet.
