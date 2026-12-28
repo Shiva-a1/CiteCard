@@ -81,7 +81,7 @@ Create these tables in stage 1 so accounts slot in later without rework. Until s
 
 1. Data and search: download AI papers, starting with 5,000 and growing to 50,000. Search them by keyword and by meaning.
    1. Script that prints 10 papers for a topic (done)
-   2. Download 200 papers to `data/`
+   2. Download 200 papers to `data/` (done)
    3. PostgreSQL with pgvector in Docker, and all the tables
    4. Load 5,000 papers
    5. Keyword search
@@ -131,4 +131,4 @@ Never make up or estimate these numbers. Report only what we measured.
 
 ## Current step
 
-Stage 1, step 2: a script that downloads 200 AI papers from OpenAlex into `data/`, using filters and cursor paging, 100 per page. Check the data looks right before growing. No database yet.
+Stage 1, step 3: PostgreSQL with pgvector running in Docker, with all 7 tables and one test user. No papers loaded yet. Papers listed twice under different OpenAlex IDs get handled in step 4.
