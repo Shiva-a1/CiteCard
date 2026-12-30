@@ -10,6 +10,7 @@ CREATE TABLE papers (
     id TEXT PRIMARY KEY,
     doi TEXT,
     title TEXT NOT NULL,
+    authors TEXT[],
     publication_date DATE,
     type TEXT,
     venue_id TEXT REFERENCES venues (id),

@@ -70,6 +70,7 @@ Create these tables in stage 1 so accounts slot in later without rework. Until s
 ## Decisions
 
 - Which papers: the most cited from each year since 2015, plus older classics, plus all retracted AI papers, clearly labelled.
+- Duplicates: two entries are the same paper if the title and the first author's surname match. Keep the retracted copy first, then the journal or conference copy, then the most cited.
 - Scope: OpenAlex subfields 1702 (Artificial Intelligence) and 1707 (Computer Vision). English papers with abstracts only.
 - Search by meaning: a small, free embedding model that runs on my Mac and on a basic server without a GPU.
 - LLM for the live site: a paid API with a strict spending limit. Choose it in stage 3.
@@ -82,7 +83,7 @@ Create these tables in stage 1 so accounts slot in later without rework. Until s
 1. Data and search: download AI papers, starting with 5,000 and growing to 50,000. Search them by keyword and by meaning.
    1. Script that prints 10 papers for a topic (done)
    2. Download 200 papers to `data/` (done)
-   3. PostgreSQL with pgvector in Docker, and all the tables
+   3. PostgreSQL with pgvector in Docker, and all the tables (done)
    4. Load 5,000 papers
    5. Keyword search
    6. Search by meaning
@@ -131,4 +132,4 @@ Never make up or estimate these numbers. Report only what we measured.
 
 ## Current step
 
-Stage 1, step 3: PostgreSQL with pgvector running in Docker, with all 7 tables and one test user. No papers loaded yet. Papers listed twice under different OpenAlex IDs get handled in step 4.
+Stage 1, step 4: download 5,000 papers (350 from each year 2015 to 2026, 500 classics, 300 retracted), remove duplicates and load them into the database with authors.

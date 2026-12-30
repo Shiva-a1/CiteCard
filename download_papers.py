@@ -9,12 +9,15 @@ from dotenv import load_dotenv
 
 API_URL = "https://api.openalex.org/works"
 OUTPUT_FILE = Path("data/papers.jsonl")
-YEAR = 2023
-PAPER_COUNT = 200
+
+FIRST_YEAR = 2015
+LAST_YEAR = 2026
+PAPERS_PER_YEAR = 350
+CLASSIC_PAPERS = 500
+RETRACTED_PAPERS = 300
 
 FILTERS = [
     "primary_topic.subfield.id:1702|1707",
-    f"publication_year:{YEAR}",
     "language:en",
     "has_abstract:true",
 ]
@@ -23,6 +26,7 @@ FIELDS = [
     "id",
     "doi",
     "display_name",
+    "authorships",
     "publication_date",
     "type",
     "primary_location",
@@ -33,13 +37,14 @@ FIELDS = [
 ]
 
 
-def get_page(cursor, api_key):
+def get_page(group_filter, cursor, api_key):
     params = {
-        "filter": ",".join(FILTERS),
+        "filter": ",".join(FILTERS + [group_filter]),
         "sort": "cited_by_count:desc",
         "per_page": 100,
         "cursor": cursor,
         "select": ",".join(FIELDS),
+        "include_pulled": "true",
         "api_key": api_key,
     }
     response = requests.get(API_URL, params=params, timeout=60)
@@ -57,6 +62,11 @@ def rebuild_abstract(inverted_index):
     return " ".join(word for position, word in sorted(words))
 
 
+def get_authors(work):
+    names = [authorship["author"]["display_name"] for authorship in work["authorships"]]
+    return [name for name in names if name]
+
+
 def clean_paper(work):
     location = work["primary_location"] or {}
     source = location.get("source") or {}
@@ -64,6 +74,7 @@ def clean_paper(work):
         "id": work["id"],
         "doi": work["doi"],
         "title": html.unescape(work["display_name"] or "") or None,
+        "authors": get_authors(work),
         "date": work["publication_date"],
         "type": work["type"],
         "venue_id": source.get("id"),
@@ -76,17 +87,34 @@ def clean_paper(work):
     }
 
 
-def download_papers(api_key):
+def download_group(name, group_filter, count, api_key):
     papers = []
     cursor = "*"
-    while cursor and len(papers) < PAPER_COUNT:
-        page = get_page(cursor, api_key)
+    while cursor and len(papers) < count:
+        page = get_page(group_filter, cursor, api_key)
         if not page["results"]:
             break
         papers.extend(clean_paper(work) for work in page["results"])
         cursor = page["meta"]["next_cursor"]
-        print(f"Downloaded {len(papers)} papers")
-    return papers[:PAPER_COUNT]
+    papers = papers[:count]
+    print(f"{name}: {len(papers)} papers")
+    return papers
+
+
+def download_papers(api_key):
+    groups = [
+        (str(year), f"publication_year:{year}", PAPERS_PER_YEAR)
+        for year in range(FIRST_YEAR, LAST_YEAR + 1)
+    ]
+    groups.append(("Classics", f"publication_year:<{FIRST_YEAR}", CLASSIC_PAPERS))
+    groups.append(("Retracted", "is_retracted:true", RETRACTED_PAPERS))
+
+    # A paper can be in two groups. Using the ID as the key keeps it once.
+    papers = {}
+    for name, group_filter, count in groups:
+        for paper in download_group(name, group_filter, count, api_key):
+            papers[paper["id"]] = paper
+    return list(papers.values())
 
 
 def save_papers(papers):
@@ -97,20 +125,11 @@ def save_papers(papers):
 
 
 def print_check(papers):
-    print(f"\nSaved {len(papers)} papers to {OUTPUT_FILE}")
-    print(f"Different papers: {len({paper['id'] for paper in papers})}")
-    for field in ["title", "date", "abstract", "venue", "referenced_works"]:
+    print(f"\nSaved {len(papers)} different papers to {OUTPUT_FILE}")
+    print(f"Retracted: {sum(1 for paper in papers if paper['is_retracted'])}")
+    for field in ["title", "authors", "date", "abstract", "venue", "referenced_works"]:
         missing = sum(1 for paper in papers if not paper[field])
         print(f"Missing {field}: {missing}")
-
-    if papers:
-        sample = papers[0]
-        print("\nSample paper")
-        print(f"Title:    {sample['title']}")
-        print(f"Date:     {sample['date']}")
-        print(f"Venue:    {sample['venue'] or 'no data found'}")
-        print(f"Cited by: {sample['cited_by_count']}")
-        print(f"Abstract: {(sample['abstract'] or 'no data found')[:300]}")
 
 
 def main():
