@@ -95,7 +95,7 @@ Create these tables in stage 1 so accounts slot in later without rework. Until s
    3. Conference ranks
    4. Citations of retracted papers
    5. FastAPI endpoints
-   6. React page that shows the cards
+   6. React page that shows the cards, 10 at first, with a "show more" button for the rest
 3. Agents: LangGraph agents that plan the search, read abstracts and write a cited answer to the research question.
    1. Local LLM on my Mac
    2. Cited summary
