@@ -17,10 +17,15 @@ CREATE TABLE papers (
     abstract TEXT,
     cited_by_count INTEGER,
     is_retracted BOOLEAN,
-    referenced_works TEXT[]
+    referenced_works TEXT[],
+    search_words TSVECTOR GENERATED ALWAYS AS (
+        setweight(to_tsvector('english', title), 'A') ||
+        setweight(to_tsvector('english', coalesce(abstract, '')), 'B')
+    ) STORED
 );
 
 CREATE INDEX ON papers (doi);
+CREATE INDEX papers_search_words ON papers USING GIN (search_words);
 
 -- Linked to papers by DOI, because most retracted papers are not in our papers table.
 CREATE TABLE retractions (

@@ -84,7 +84,7 @@ Create these tables in stage 1 so accounts slot in later without rework. Until s
    1. Script that prints 10 papers for a topic (done)
    2. Download 200 papers to `data/` (done)
    3. PostgreSQL with pgvector in Docker, and all the tables (done)
-   4. Load 5,000 papers
+   4. Load 5,000 papers (done)
    5. Keyword search
    6. Search by meaning
    7. Label 50 questions and measure search quality
@@ -132,4 +132,4 @@ Never make up or estimate these numbers. Report only what we measured.
 
 ## Current step
 
-Stage 1, step 4: download 5,000 papers (350 from each year 2015 to 2026, 500 classics, 300 retracted), remove duplicates and load them into the database with authors.
+Stage 1, step 5: a script that takes a topic and prints the 10 best matches from our own database. Papers can match on any word, those matching more words rank higher, title words count more than abstract words, and retracted papers are labelled.
