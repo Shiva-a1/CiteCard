@@ -21,7 +21,8 @@ CREATE TABLE papers (
     search_words TSVECTOR GENERATED ALWAYS AS (
         setweight(to_tsvector('english', title), 'A') ||
         setweight(to_tsvector('english', coalesce(abstract, '')), 'B')
-    ) STORED
+    ) STORED,
+    embedding VECTOR(384)
 );
 
 CREATE INDEX ON papers (doi);

@@ -85,7 +85,7 @@ Create these tables in stage 1 so accounts slot in later without rework. Until s
    2. Download 200 papers to `data/` (done)
    3. PostgreSQL with pgvector in Docker, and all the tables (done)
    4. Load 5,000 papers (done)
-   5. Keyword search
+   5. Keyword search (done)
    6. Search by meaning
    7. Label 50 questions and measure search quality
    8. Grow to 50,000 papers
@@ -132,4 +132,4 @@ Never make up or estimate these numbers. Report only what we measured.
 
 ## Current step
 
-Stage 1, step 5: a script that takes a topic and prints the 10 best matches from our own database. Papers can match on any word, those matching more words rank higher, title words count more than abstract words, and retracted papers are labelled.
+Stage 1, step 6: store an embedding for every paper with the local model `BAAI/bge-small-en-v1.5`, and a script that prints the 10 papers closest in meaning to a topic. Keyword search stays separate, so step 7 can compare the two.

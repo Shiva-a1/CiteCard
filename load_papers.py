@@ -35,7 +35,12 @@ SAVE_PAPER = """
         abstract = EXCLUDED.abstract,
         cited_by_count = EXCLUDED.cited_by_count,
         is_retracted = EXCLUDED.is_retracted,
-        referenced_works = EXCLUDED.referenced_works
+        referenced_works = EXCLUDED.referenced_works,
+        embedding = CASE
+            WHEN papers.title = EXCLUDED.title
+                AND papers.abstract IS NOT DISTINCT FROM EXCLUDED.abstract
+            THEN papers.embedding
+        END
 """
 
 
